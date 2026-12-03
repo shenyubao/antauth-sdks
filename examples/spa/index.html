@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>AntAuth · SPA 接入示例</title>
+  </head>
+  <body>
+    <main>
+      <h1>AntAuth SPA 示例</h1>
+      <form id="login">
+        <label>Issuer <input name="issuer" type="url" placeholder="https://identity.example.com/oidc/APP_ID" required></label>
+        <label>Client ID <input name="client" required></label>
+        <button>打开登录窗口</button>
+      </form>
+      <p id="result" role="status"></p>
+      <button id="clear" hidden>清除此页登录</button>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

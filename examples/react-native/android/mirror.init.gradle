@@ -1,0 +1,26 @@
+// Optional per-command repository overrides; TLS validation remains enabled.
+gradle.beforeSettings { settings ->
+    def values = [settings.providers.gradleProperty('gradlePluginMirror').orNull,
+                  settings.providers.gradleProperty('googleMavenMirror').orNull,
+                  settings.providers.gradleProperty('mavenCentralMirror').orNull].findAll { it }
+    if (!values.isEmpty()) settings.pluginManagement.repositories {
+        values.each { value -> maven { url = uri(value) } }
+    }
+}
+gradle.beforeProject { project ->
+    def values = [project.findProperty('gradlePluginMirror'), project.findProperty('googleMavenMirror'), project.findProperty('mavenCentralMirror')].findAll { it }
+    if (!values.isEmpty()) {
+        project.buildscript.repositories { values.each { value -> maven { url = uri(value) } } }
+        project.repositories { values.each { value -> maven { url = uri(value) } } }
+    }
+}
+
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects { project ->
+        def values = [project.findProperty('googleMavenMirror'), project.findProperty('mavenCentralMirror'), project.findProperty('gradlePluginMirror')].findAll { it }
+        if (!values.isEmpty()) {
+            project.repositories.clear()
+            project.repositories { values.each { value -> maven { url = uri(value) } } }
+        }
+    }
+}

@@ -1,0 +1,16 @@
+node_modules/
+target/
+build/
+.build/
+.gradle/
+.swiftpm/
+.types/
+.kotlin/
+.cxx/
+Pods/
+DerivedData/
+xcuserdata/
+.DS_Store
+local.properties
+auth.config.json
+sdks/react-native/native/

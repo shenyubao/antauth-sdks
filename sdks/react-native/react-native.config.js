@@ -1,0 +1,1 @@
+module.exports = {dependency: {platforms: {android: {sourceDir: './android', packageImportPath: 'import cn.qianhome.antauth.reactnative.AntAuthPackage;', packageInstance: 'new AntAuthPackage()'}, ios: {podspecPath: './AntAuthReactNative.podspec'}}}};

@@ -1,0 +1,4 @@
+pluginManagement { repositories { if (providers.gradleProperty('googleMavenMirror').isPresent()) { maven { url = uri(providers.gradleProperty('googleMavenMirror').get()) } } else { google() }; if (providers.gradleProperty('mavenCentralMirror').isPresent()) { maven { url = uri(providers.gradleProperty('mavenCentralMirror').get()) } } else { mavenCentral() }; gradlePluginPortal() } }
+dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { if (providers.gradleProperty('googleMavenMirror').isPresent()) { maven { url = uri(providers.gradleProperty('googleMavenMirror').get()) } } else { google() }; if (providers.gradleProperty('mavenCentralMirror').isPresent()) { maven { url = uri(providers.gradleProperty('mavenCentralMirror').get()) } } else { mavenCentral() } } }
+rootProject.name = 'AntAuthSDK'
+include ':antauth', ':appauth'

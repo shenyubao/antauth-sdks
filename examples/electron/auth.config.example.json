@@ -1,0 +1,1 @@
+{"issuer":"https://YOUR_ISSUER_HOST/oidc/YOUR_CLIENT_ID","clientId":"YOUR_CLIENT_ID","authorizationOrigin":"https://YOUR_AUTHORIZATION_HOST","redirectUri":"http://127.0.0.1:5189/callback","nativeClientId":"YOUR_NATIVE_CLIENT_ID"}

@@ -1,0 +1,11 @@
+import AntAuthAppAuth
+typealias OIDAuthState = AAOIDAuthState
+typealias OIDAuthorizationRequest = AAOIDAuthorizationRequest
+typealias OIDAuthorizationResponse = AAOIDAuthorizationResponse
+typealias OIDAuthorizationService = AAOIDAuthorizationService
+typealias OIDExternalUserAgentSession = AAOIDExternalUserAgentSession
+typealias OIDIDToken = AAOIDIDToken
+typealias OIDServiceConfiguration = AAOIDServiceConfiguration
+typealias OIDTokenResponse = AAOIDTokenResponse
+let OIDResponseTypeCode = AAOIDResponseTypeCode
+typealias OIDURLSessionProvider = AAOIDURLSessionProvider

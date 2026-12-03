@@ -1,0 +1,55 @@
+name: AntAuthExample
+options:
+  deploymentTarget:
+    iOS: '17.4'
+packages:
+  AntAuth:
+    path: ../../sdks/ios
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    AUTH_ISSUER: https://example.invalid/oidc/UNCONFIGURED
+    AUTH_PUBLIC_ORIGIN: ""
+    AUTH_CLIENT_ID: UNCONFIGURED
+    AUTH_NATIVE_CLIENT_ID: ""
+    AUTH_REDIRECT_HOST: example.invalid
+    AUTH_WEBAUTHN_HOST: example.invalid
+    AUTH_APPLE_SOURCE_ID: ""
+    AUTH_WECHAT_APP_ID: ""
+    AUTH_WECHAT_UNIVERSAL_LINK: ""
+targets:
+  AntAuthExample:
+    type: application
+    platform: iOS
+    sources:
+      - path: AntAuthExample/AntAuthExampleApp.swift
+    dependencies:
+      - package: AntAuth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.qianhome.antauth.example
+        CODE_SIGN_ENTITLEMENTS: AntAuthExample/AntAuthExample.entitlements
+        TARGETED_DEVICE_FAMILY: '1,2'
+    info:
+      path: AntAuthExample/Info.plist
+      properties:
+        CFBundleDisplayName: AntAuth 示例
+        UILaunchScreen: {}
+        AuthIssuer: $(AUTH_ISSUER)
+        AuthPublicOrigin: $(AUTH_PUBLIC_ORIGIN)
+        AuthClientID: $(AUTH_CLIENT_ID)
+        AuthNativeClientID: $(AUTH_NATIVE_CLIENT_ID)
+        AuthRedirectURI: https://$(AUTH_REDIRECT_HOST)/mobile/ios/callback
+        AuthAppleSourceID: $(AUTH_APPLE_SOURCE_ID)
+        AuthWechatAppID: $(AUTH_WECHAT_APP_ID)
+        AuthWechatUniversalLink: $(AUTH_WECHAT_UNIVERSAL_LINK)
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: ["$(AUTH_WECHAT_APP_ID)"]
+        LSApplicationQueriesSchemes: [weixin, weixinULAPI, weixinURLParamsAPI]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+schemes:
+  AntAuthExample:
+    build:
+      targets:
+        AntAuthExample: all

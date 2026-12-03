@@ -1,0 +1,23 @@
+{
+  "name": "@antauth/contracts",
+  "version": "0.1.0",
+  "description": "Shared TypeScript contracts for AntAuth native authentication SDKs and UI bridges",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "license": "MIT",
+  "homepage": "https://auth.qianhome.cn/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shenyubao/antauth-sdks.git",
+    "directory": "sdks/contracts"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

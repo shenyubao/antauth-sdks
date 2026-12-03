@@ -1,0 +1,10 @@
+apply plugin: 'com.android.library'
+apply plugin: 'com.facebook.react'
+android {
+    namespace 'cn.qianhome.antauth.reactnative'
+    compileSdk 37
+    defaultConfig { minSdk 26 }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+react { jsRootDir = file('../src'); libraryName = 'AntAuthSpec'; codegenJavaPackageName = 'cn.qianhome.antauth.reactnative' }
+dependencies { implementation 'com.facebook.react:react-android'; implementation project(':antauth') }

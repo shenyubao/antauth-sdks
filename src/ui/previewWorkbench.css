@@ -1,0 +1,111 @@
+.ui-preview-workbench {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--hosted-canvas);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ui-preview-workbench-fill {
+  height: 100%;
+  min-height: 0;
+}
+.ui-preview-workbench > .ui-preview-toolbar {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 6%);
+}
+.ui-preview-workbench > .ui-preview-canvas {
+  flex: 1;
+  padding-inline: 12px;
+}
+.ui-preview-workbench > .ui-preview-canvas.ui-preview-canvas-bleed {
+  padding: 0;
+}
+.ui-preview-expanded {
+  display: flex;
+  flex-direction: column;
+}
+.ui-preview-expanded > .ui-preview-toolbar {
+  flex-shrink: 0;
+}
+.ui-preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+.ui-preview-toolbar [aria-pressed="true"] {
+  background: var(--blue-soft);
+  color: var(--blue-text);
+}
+.ui-preview-canvas {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  padding-block: 16px;
+  overflow: hidden;
+}
+.ui-preview-canvas-fill {
+  flex: 1;
+  min-height: 0;
+  display: block;
+  overflow: auto;
+}
+.ui-preview-canvas-bleed {
+  padding-block: 0;
+}
+.ui-preview-fit {
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.ui-preview-fit iframe {
+  display: block;
+  border: 0;
+  background: var(--hosted-canvas);
+  transform-origin: top left;
+  border-radius: 8px;
+}
+.ui-preview-canvas-bleed .ui-preview-fit iframe {
+  border-radius: 0;
+}
+.ui-preview-canvas[data-device="mobile"] .ui-preview-fit {
+  box-shadow:
+    0 0 0 8px #1f2329,
+    0 18px 42px rgb(15 23 42 / 18%);
+  border-radius: 28px;
+  margin: 12px auto;
+}
+.ui-preview-canvas[data-device="mobile"] iframe {
+  border-radius: 22px;
+}
+
+.ui-preview-canvas-fill > .ui-preview-fit,
+.ui-preview-canvas-fill[data-device="mobile"] > .ui-preview-fit {
+  margin-inline: auto;
+}
+@media (max-width: 640px) {
+  .ui-preview-workbench > .ui-preview-toolbar {
+    position: static;
+    flex-direction: row;
+    justify-content: flex-start;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 8px 12px;
+  }
+}

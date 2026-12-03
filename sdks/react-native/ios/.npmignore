@@ -1,0 +1,7 @@
+build/
+Pods/
+DerivedData/
+xcuserdata/
+.swiftpm/
+.xcode.env.local
+.DS_Store

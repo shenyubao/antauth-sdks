@@ -1,0 +1,18 @@
+[package]
+name = "antauth-desktop-passkey-node"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+antauth-desktop-passkey = { path = "../desktop-passkey" }
+napi = { version = "3", features = ["async"] }
+napi-derive = "3"
+serde_json = "1"
+
+[build-dependencies]
+napi-build = "2"

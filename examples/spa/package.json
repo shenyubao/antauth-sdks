@@ -1,0 +1,8 @@
+{
+  "name": "antauth-spa-example",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build --config vite.config.mjs" },
+  "dependencies": { "oauth4webapi": "3.8.9" },
+  "devDependencies": { "vite": "7.3.7" }
+}

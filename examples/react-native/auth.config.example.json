@@ -1,0 +1,7 @@
+{
+  "issuer": "https://example.invalid/oidc/UNCONFIGURED",
+  "clientId": "UNCONFIGURED",
+  "authorizationOrigin": "https://example.invalid",
+  "redirectUri": "https://example.invalid/mobile/ios/callback",
+  "nativeClientId": "ios-example"
+}

@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+def publicSetting = { name, fallback -> providers.gradleProperty(name).getOrElse(fallback) }
+def issuer = publicSetting('authIssuer', 'https://example.invalid/oidc/UNCONFIGURED')
+def clientId = publicSetting('authClientId', 'UNCONFIGURED')
+def redirectHost = publicSetting('authRedirectHost', 'example.invalid')
+def wechatAppId = publicSetting('authWechatAppId', '')
+def redirectPath = '/mobile/android/callback'
+android {
+    namespace 'cn.qianhome.antauth.example'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId publicSetting('authApplicationId', 'cn.qianhome.antauth.example')
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+        buildConfigField 'String', 'ISSUER', groovy.json.JsonOutput.toJson(issuer)
+        buildConfigField 'String', 'AUTHORIZATION_ORIGIN', groovy.json.JsonOutput.toJson(publicSetting('authPublicOrigin', publicSetting('authAuthorizationOrigin', '')))
+        buildConfigField 'String', 'NATIVE_CLIENT_ID', groovy.json.JsonOutput.toJson(publicSetting('authNativeClientId', ''))
+        buildConfigField 'String', 'CLIENT_ID', groovy.json.JsonOutput.toJson(clientId)
+        buildConfigField 'String', 'REDIRECT_URI', groovy.json.JsonOutput.toJson('https://' + redirectHost + redirectPath)
+        buildConfigField 'String', 'WECHAT_APP_ID', groovy.json.JsonOutput.toJson(wechatAppId)
+        manifestPlaceholders = [authRedirectHost: redirectHost, authRedirectPath: redirectPath]
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug { debuggable false; minifyEnabled true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro' }
+        release { minifyEnabled true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation project(':antauth')
+    implementation 'com.tencent.mm.opensdk:wechat-sdk-android:6.8.34'
+}

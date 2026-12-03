@@ -1,0 +1,15 @@
+platform :ios, '17.4'
+project 'AntAuthExample.xcodeproj'
+
+target 'AntAuthExample' do
+  pod 'WechatOpenSDK-XCFramework', '2.0.5'
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    next unless target.name == 'WechatOpenSDK-XCFramework'
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.4'
+    end
+  end
+end

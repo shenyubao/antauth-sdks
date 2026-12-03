@@ -1,0 +1,3 @@
+[default]
+description = "允许本地主窗口使用认证操作；不授予任何凭据读取或通用网络权限。"
+permissions = ["allow-get-state", "allow-start", "allow-act", "allow-cancel", "allow-restore", "allow-refresh", "allow-get-user-info", "allow-revoke-session", "allow-sign-out", "allow-perform-passkey", "allow-perform-captcha", "allow-request", "allow-open-agreement"]

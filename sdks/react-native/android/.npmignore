@@ -1,0 +1,6 @@
+build/
+.gradle/
+.cxx/
+.kotlin/
+local.properties
+.DS_Store

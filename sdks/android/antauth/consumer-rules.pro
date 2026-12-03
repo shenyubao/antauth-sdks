@@ -1,0 +1,1 @@
+-keep class cn.qianhome.antauth.sdk.** { public *; }

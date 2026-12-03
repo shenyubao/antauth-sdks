@@ -1,0 +1,7 @@
+:root { font: 16px/1.6 system-ui, sans-serif; color-scheme: light dark; }
+body { margin: 0; }
+main { max-width: 35rem; margin: 12vh auto; padding: 0 1.25rem; }
+label { display: block; margin-block: 1rem; }
+input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; }
+button { font: inherit; padding: .45rem .9rem; }
+#result { overflow-wrap: anywhere; }

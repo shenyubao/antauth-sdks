@@ -1,0 +1,38 @@
+.ui-code-editor { min-width: 0; display: grid; gap: 6px; }
+.ui-code-surface {
+  min-width: 0; display: grid; grid-template-columns: 42px minmax(0, 1fr);
+  height: calc(var(--code-rows, 14) * 20px + 24px);
+  border: 1px solid var(--border); border-radius: var(--control-radius);
+  overflow: hidden; background: var(--panel); color: var(--text);
+}
+.ui-code-surface:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
+.ui-code-gutter {
+  padding: 12px 8px; overflow: hidden; text-align: right;
+  border-right: 1px solid var(--line); background: var(--hover); color: var(--muted);
+  user-select: none; font: 12px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.ui-code-content { min-width: 0; position: relative; overflow: hidden; }
+.ui-code-highlight, .ui-code-editor .ui-code-textarea {
+  margin: 0; padding: 12px; border: 0; border-radius: 0;
+  font: 12px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-ligatures: none; letter-spacing: normal; tab-size: 2; white-space: pre; text-align: left;
+}
+.ui-code-highlight { position: absolute; inset: 0 auto auto 0; min-width: 100%; pointer-events: none; }
+.ui-code-editor .ui-code-textarea {
+  display: block; position: relative; width: 100%; height: 100%; min-height: 100%; resize: none;
+  color: transparent; caret-color: var(--text); background: transparent;
+  -webkit-text-fill-color: transparent; outline: none; box-shadow: none; overflow: auto;
+}
+.ui-code-editor .ui-code-textarea::selection { background: var(--blue-soft); }
+.ui-code-editor .ui-code-textarea:focus, .ui-code-editor .ui-code-textarea:focus-visible { outline: none; box-shadow: none; border: 0; }
+.ui-code-tag { color: var(--blue-text); }
+.ui-code-attribute { color: var(--warning-text); }
+.ui-code-string { color: var(--success-text); }
+.ui-code-variable { color: var(--blue-text); font-weight: 600; }
+.ui-code-comment, .ui-code-hint { color: var(--muted); }
+.ui-code-hint { font-size: var(--font-size-help); line-height: 1.5; }
+.ui-code-disabled { opacity: .65; }
+@media (forced-colors: active) {
+  .ui-code-highlight { visibility: hidden; }
+  .ui-code-editor .ui-code-textarea { color: CanvasText; -webkit-text-fill-color: CanvasText; }
+}

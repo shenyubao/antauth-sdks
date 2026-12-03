@@ -1,0 +1,135 @@
+package cn.qianhome.antauth.sdk;
+import android.app.*;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+import org.json.*;
+import com.google.zxing.*;
+import com.google.zxing.common.BitMatrix;
+
+/** Complete native authentication surface. It never renders the hosted page or account center. */
+public final class AntAuthActivity extends Activity {
+    AntAuthClient auth;
+    LinearLayout layout;
+    String action = "password.login", pendingSpecial;
+    final Map<String, String> values = new HashMap<>();
+    final Map<String, java.util.List<String>> optionValues = new HashMap<>();
+    final Map<String, View> controls = new HashMap<>();
+    final Set<String> accepted = new HashSet<>();
+    JSONObject proof = new JSONObject();
+    String otpId = UUID.randomUUID().toString(), issuedAt = java.time.Instant.now().toString();
+    boolean recoverySaved;
+    JSONArray recoveryCodes;
+    JSONObject data() { JSONObject step = auth.transaction == null ? null : auth.transaction.optJSONObject("step"); return step == null ? new JSONObject() : step.optJSONObject("data") == null ? new JSONObject() : step.optJSONObject("data"); }
+    JSONObject context() { return data().optJSONObject("context") == null ? new JSONObject() : data().optJSONObject("context"); }
+    JSONObject result() { return data().optJSONObject("result") == null ? new JSONObject() : data().optJSONObject("result"); }
+    JSONObject profile() { return auth.transaction == null ? new JSONObject() : FormSemantics.profile(auth.transaction); }
+    JSONObject descriptors() { return data().optJSONObject("actions") == null ? new JSONObject() : data().optJSONObject("actions"); }
+    JSONArray fields() { JSONObject descriptor = descriptors().optJSONObject(action); return descriptor == null || descriptor.optJSONArray("fields") == null ? new JSONArray() : descriptor.optJSONArray("fields"); }
+    @Override public void onCreate(Bundle state) { super.onCreate(state); auth = AntAuthClient.active; if (auth == null) { finish(); return; } auth.accept(getIntent()); setIntent(new Intent()); }
+    @Override public void onResume() { super.onResume(); if (auth != null) { auth.view = (message, busy) -> render(); render(); } }
+    @Override public void onPause() { super.onPause(); if (auth != null) auth.view = null; }
+    @Override public void onNewIntent(Intent intent) { super.onNewIntent(intent); if (auth != null) auth.accept(intent); setIntent(new Intent()); }
+    void text(String value) { TextView view = new TextView(this); view.setText(value); view.setTextIsSelectable(true); view.setTextSize(16); view.setPadding(0, 12, 0, 12); layout.addView(view); }
+    Button button(String label, Runnable action) { Button view = new Button(this); view.setText(label); view.setEnabled(!auth.isBusy()); view.setOnClickListener(ignored -> action.run()); layout.addView(view); return view; }
+    void render() {
+        remember(); controls.clear(); ScrollView scroll = new ScrollView(this); layout = new LinearLayout(this); layout.setOrientation(1); layout.setPadding(32, 40, 32, 32); scroll.addView(layout); setContentView(scroll);
+        text(context().optString("app_name", "AntAuth 身份认证")); text(auth.message());
+        if (auth.isAuthenticated()) { recoveryCodes=null;recoverySaved=false; button("读取资料", () -> auth.profile(false)); button("刷新并验证登录", () -> auth.profile(true)); button("撤销应用登录", auth::logout); button("在认证中心选择退出范围", auth::startBrowserLogout); return; }
+        if (auth.transaction == null) { recoveryCodes=null;recoverySaved=false; button("在应用内登录", auth::start); button("使用系统浏览器登录", auth::login); if (auth.wechatAvailable()) button("使用微信登录", () -> auth.login(true)); return; }
+        JSONObject step = auth.transaction.optJSONObject("step"); String type = step.optString("type");
+        text(stepTitle(type));
+        if(type.equals("login")&&context().optBoolean("home_realm_enabled"))button("通过企业邮箱登录",()->{pendingSpecial="browser";try{auth.submit("browser.start",new JSONObject().put("purpose","provider"));}catch(Exception ignored){}});
+        JSONObject link=context().optJSONObject("account_link_pending");if(link!=null){text(link.optString("source_name","外部身份已验证"));if(link.optString("decision").equals("choice")){if(link.optBoolean("can_bind",true))button("关联已有账号",()->chooseIdentity("existing"));if(link.optBoolean("can_create"))button("创建独立账号",()->chooseIdentity("create"));}else{text("请使用允许的方式重新验证已有账号，然后明确确认关联。");if(link.has("account_name"))text("当前账号："+link.optString("account_name"));Button confirm=button("确认关联此账号",()->chooseIdentity("confirm"));confirm.setEnabled(link.optBoolean("can_confirm")&&!auth.isBusy());button("重新验证其他账号",()->chooseIdentity("existing"));}button("取消本次关联",()->chooseIdentity("cancel"));}
+        if(type.equals("login")&&auth.wechatAvailable()){JSONArray sources=context().optJSONArray("social_sources");if(sources!=null)for(int i=0;i<sources.length();i++){JSONObject source=sources.optJSONObject(i);if(source!=null&&Arrays.asList("wechat_mobile","wechat_mini_launch").contains(source.optString("provider"))){String id=source.optString("id");button(source.optString("name","使用微信登录"),()->{pendingSpecial="wechat";auth.nativeAuth.startWechat(id);});}}if(auth.nativeAuth.wechatConfirmation!=null){text("微信确认码："+auth.nativeAuth.wechatConfirmation);button("确认微信登录",auth.nativeAuth::confirmWechat);}}
+        if (pendingSpecial != null && !auth.isBusy()) {
+            String pending = pendingSpecial; pendingSpecial = null;
+            if (pending.startsWith("passkey") && result().has("options")) { NativePasskey.start(this, auth, pending.contains("register")); return; }
+            if (pending.equals("wechat") && result().has("native_url")) { auth.nativeAuth.openWechat(); }
+            if (pending.equals("browser") && result().has("launch_url")) { auth.nativeAuth.openBrowser(this); }
+            if (pending.equals("captcha") && result().has("challenge_url")) { CaptchaDialog.show(this, auth, result().optString("challenge_url"), value -> { proof = value; render(); }); }
+        }
+        ArrayList<String> actions = new ArrayList<>(); JSONArray allowed = step.optJSONArray("allowed_actions");
+        if (allowed != null) for (int i=0; i<allowed.length(); i++) { String value = allowed.optString(i); if (visibleAction(value) && !value.startsWith("apple.") && !value.startsWith("wechat.") && !value.equals("identity.choose") && (!value.equals("profile.skip") || profile().optBoolean("can_skip")) && !Arrays.asList("cancel", "captcha.challenge", "browser.complete", "passkey.login.verify", "passkey.register.verify").contains(value)) actions.add(value); }
+        if (!actions.contains(action)) action = preferredAction(actions);
+        if (!actions.isEmpty()) {
+            Spinner picker = new Spinner(this); ArrayList<String> labels = new ArrayList<>(); for (String item: actions) labels.add(label(item));
+            picker.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, labels)); picker.setSelection(actions.indexOf(action)); layout.addView(picker);
+            picker.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() { public void onNothingSelected(AdapterView<?> view) {} public void onItemSelected(AdapterView<?> view, View item, int index, long id) { if (!action.equals(actions.get(index))) { remember(); action = actions.get(index); clearSecrets(); render(); } } });
+            JSONArray fields = fields(); for (int i=0;i<fields.length();i++) { JSONObject f = fields.optJSONObject(i); if(action.equals("profile.update") && f != null && Arrays.asList("name", "description").contains(f.optString("name"))) continue; field(f, ""); }
+            if(action.equals("email.consume")){EditText linkInput=new EditText(this);linkInput.setHint("粘贴完整邮件验证或找回链接");linkInput.setSaveEnabled(false);layout.addView(linkInput);controls.put("email_link",linkInput);}
+            if(Arrays.asList("register.email","sms.register","sms.password.reset","password.renew","email.consume").contains(action)){EditText confirmation=new EditText(this);confirmation.setHint("确认新密码");confirmation.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);confirmation.setSaveEnabled(false);layout.addView(confirmation);controls.put("local_confirmation",confirmation);}
+            if (action.contains("register") || action.equals("profile.update")) {
+                JSONArray custom = FormSemantics.fields(auth.transaction, action);
+                if (custom != null) for (int i=0;i<custom.length();i++) { JSONObject item=custom.optJSONObject(i); if(item!=null) field(item,"custom_data."); }
+            }
+            if (action.equals("profile.update")) { JSONObject builtin = profile().optJSONObject("builtin_profile"); if (builtin != null) for (String key: new String[]{"name", "description", "username", "email", "phone"}) { JSONObject rule=builtin.optJSONObject(key); if(rule!=null && rule.optBoolean("visible")) { if(rule.optBoolean("editable")) { try { field(new JSONObject().put("name",key).put("label",fieldLabel(key)).put("type","string"),""); } catch(Exception ignored){} } else text(fieldLabel(key)+"："+profile().optString(key,"—")); } } }
+            if (action.contains("register") || action.equals("agreements.accept")) agreements();
+            if(action.equals("browser.start")){JSONArray sources=context().optJSONArray("social_sources");if(sources!=null&&sources.length()>0){Spinner providers=new Spinner(this);ArrayList<String> providerNames=new ArrayList<>(),providerIds=new ArrayList<>();for(int i=0;i<sources.length();i++){providerNames.add(sources.optJSONObject(i).optString("name","身份来源"));providerIds.add(sources.optJSONObject(i).optString("id"));}providers.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,providerNames));providers.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onNothingSelected(AdapterView<?> view){}public void onItemSelected(AdapterView<?> view,View item,int i,long id){values.put("provider_id",providerIds.get(i));}});layout.addView(providers);}}
+            if (type.equals("consent")) { button("取消授权", ()->{try{auth.submit("consent.approve",new JSONObject().put("approve",false));}catch(Exception ignored){}}); JSONArray scopes=context().optJSONArray("scope"); if(scopes!=null) for(int i=0;i<scopes.length();i++) text("✓ "+scopeLabel(scopes.optString(i))); }
+            if (result().has("secret")) { String secret=result().optString("secret"); text("验证器密钥："+secret); qr(secret); }
+            JSONArray incomingCodes=result().optJSONArray("recovery_codes");if(incomingCodes!=null&&(recoveryCodes==null||!incomingCodes.toString().equals(recoveryCodes.toString()))){recoveryCodes=incomingCodes;recoverySaved=false;}JSONArray codes=recoveryCodes; if(codes!=null && codes.length()>0) { text("请安全保存恢复码："); for(int i=0;i<codes.length();i++) text(codes.optString(i)); CheckBox saved=new CheckBox(this); saved.setText("我已安全保存恢复码"); saved.setChecked(recoverySaved); saved.setOnCheckedChangeListener((v,checked)->{ recoverySaved=checked; }); layout.addView(saved); }
+            button(label(action), this::perform);
+        }
+        if (allowed != null && allowed.toString().contains("captcha.challenge")) button("完成人机验证", () -> { pendingSpecial="captcha"; try { auth.submit("captcha.challenge",new JSONObject().put("action", action.contains("register")?"register":action.contains("email")?"email":"login")); } catch(Exception ignored){} });
+        if(result().has("message")) text(result().optString("message"));
+        if(result().has("resend_at")) text("可重新发送时间："+result().optString("resend_at"));
+        button("刷新当前步骤", ()->{if(recoveryCodes!=null&&recoveryCodes.length()>0&&!recoverySaved)text("请先安全保存恢复码并确认。");else auth.refreshTransaction();}); button("重新开始登录",auth::restart); button("取消登录", () -> auth.submit("cancel",new JSONObject()));
+    }
+    void field(JSONObject field,String prefix) {
+        if(field==null||field.optBoolean("hidden")||(action.equals("consent.approve")&&field.optString("name").equals("approve"))||(action.equals("email.consume")&&field.optString("name").equals("purpose")))return; String raw=field.optString("name",field.optString("key")); String key=prefix+raw;
+        if(Arrays.asList("request_id","issued_at","challenge_id","choice_id","terms_revision","accepted_terms","agreement_locale","custom_data","directory_version","credential","options","code_challenge","handoff_id","receipt","verifier","captcha_token","captcha_challenge_id","token").contains(raw))return;
+        String declared=field.optString("label"); String title=declared.isEmpty()||declared.equals(raw)?fieldLabel(raw):declared; String type=field.optString("type",field.optString("data_type","string"));
+        if(field.has("editable")&&!field.optBoolean("editable")){text(title+"："+field.optString("value","—"));return;}
+        text(title+(field.optBoolean("required")?" *":""));
+        JSONObject rules=field.optJSONObject("rules"); JSONArray options=field.optJSONArray("options"); if(options==null&&rules!=null)options=rules.optJSONArray("options");
+        if(type.equals("boolean")&&!prefix.isEmpty()){Spinner control=new Spinner(this);java.util.List<String> items=java.util.Arrays.asList("","true","false");control.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,java.util.Arrays.asList("未设置","是","否")));control.setSelection(Math.max(0,items.indexOf(formValue(key,field))));layout.addView(control);controls.put(key,control);optionValues.put(key,items);}
+        else if(type.equals("boolean")||raw.equals("approve")){CheckBox control=new CheckBox(this);control.setText(title);control.setChecked(!"false".equals(values.get(key)));layout.addView(control);controls.put(key,control);}
+        else if(options!=null&&options.length()>0){Spinner control=new Spinner(this);ArrayList<String> items=new ArrayList<>();for(int i=0;i<options.length();i++)items.add(options.optString(i));control.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,items.stream().map(this::optionLabel).collect(java.util.stream.Collectors.toList())));if(items.contains(values.get(key)))control.setSelection(items.indexOf(values.get(key)));layout.addView(control);controls.put(key,control);optionValues.put(key,items);}
+        else if(!type.equals("object")&&!type.equals("array")){EditText control=new EditText(this);control.setSingleLine(!raw.equals("description"));control.setText(formValue(key,field));control.setContentDescription(title);control.setSaveEnabled(false);control.setInputType(secret(raw,type)?InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD:raw.equals("email")?InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS:type.equals("integer")||type.equals("number")?InputType.TYPE_CLASS_NUMBER:InputType.TYPE_CLASS_TEXT);layout.addView(control);controls.put(key,control);}
+    }
+    String formValue(String key,JSONObject field){if(values.containsKey(key))return values.get(key);String raw=key.startsWith("custom_data.")?key.substring(12):key;Object value=key.startsWith("custom_data.")?FormSemantics.object(profile(),"custom_data").opt(raw):field.opt("value");if(value==null||value==JSONObject.NULL)value=key.startsWith("custom_data.")?field.opt("default_value"):profile().opt(raw);return value==null||value==JSONObject.NULL?"":String.valueOf(value);}
+    void agreements(){JSONArray terms=FormSemantics.terms(auth.transaction,action);if(terms==null)return;for(int i=0;i<terms.length();i++){JSONObject term=terms.optJSONObject(i);if(term==null)continue;String id=term.optString("id");CheckBox control=new CheckBox(this);control.setText("我已阅读并同意《"+term.optString("title","服务协议")+"》"+(term.optBoolean("required")?"（必选）":"（可选）"));control.setChecked(accepted.contains(id));control.setOnCheckedChangeListener((v,checked)->{if(checked)accepted.add(id);else accepted.remove(id);});layout.addView(control);String content=term.optString("content");if(!content.isEmpty())text(content);String url=term.optString("url");if(url.startsWith("https://"))button("阅读协议原文",()->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url))));}}
+    void remember(){for(Map.Entry<String,View> entry:controls.entrySet()){View v=entry.getValue();values.put(entry.getKey(),v instanceof EditText?((EditText)v).getText().toString():v instanceof CheckBox?String.valueOf(((CheckBox)v).isChecked()):optionValues.getOrDefault(entry.getKey(),java.util.Collections.emptyList()).isEmpty()?String.valueOf(((Spinner)v).getSelectedItem()):optionValues.get(entry.getKey()).get(((Spinner)v).getSelectedItemPosition()));}}
+    void clearSecrets(){for(String key:new String[]{"password","new_password","confirmation","local_confirmation","email_link","code","verification_code","token","mfa_code"})values.remove(key);}
+    void chooseIdentity(String choice){try{JSONObject pending=context().getJSONObject("account_link_pending");JSONObject input=new JSONObject().put("choice_id",pending.getString("request_id")).put("action",choice);if(choice.equals("create"))for(Iterator<String>keys=proof.keys();keys.hasNext();){String key=keys.next();input.put(key,proof.get(key));}auth.submit("identity.choose",input);}catch(Exception ignored){auth.nativeAuth.fail("invalid_input","账号关联请求已经失效。");}}
+    void perform(){remember();if(Arrays.asList("register.email","sms.register","sms.password.reset","password.renew","email.consume").contains(action)){String password=values.getOrDefault("new_password",values.getOrDefault("password",""));if(!password.isEmpty()&&!password.equals(values.getOrDefault("local_confirmation",""))){text("两次密码不一致。");return;}}if(action.equals("email.consume")){auth.consumeEmailLink(values.getOrDefault("email_link",""),values.get("password"));clearSecrets();return;}if(recoveryCodes!=null&&recoveryCodes.length()>0&&!recoverySaved){text("请先安全保存恢复码。");return;}try{if(Arrays.asList("register.email","sms.register","agreements.accept").contains(action)&&!FormSemantics.requiredAccepted(FormSemantics.terms(auth.transaction,action),accepted)){text("请先阅读并同意全部必选协议。");return;}JSONObject input=new JSONObject();JSONObject custom=new JSONObject();Set<String> names=new HashSet<>();JSONArray declaredFields=fields();for(int i=0;i<declaredFields.length();i++)names.add(declaredFields.getJSONObject(i).getString("name"));for(Map.Entry<String,String>entry:values.entrySet()){if(names.contains(entry.getKey())&&!entry.getKey().startsWith("custom_data."))input.put(entry.getKey(),entry.getValue());}
+        JSONArray customFields=FormSemantics.fields(auth.transaction,action);for(int i=0;i<customFields.length();i++){JSONObject item=customFields.getJSONObject(i);String key=item.getString("key");JSONObject original=profile().optJSONObject("custom_data");String text=formValue("custom_data."+key,item);if(text.isEmpty()&&!item.optBoolean(action.contains("register")?"registration_required":"login_required")){custom.put(key,JSONObject.NULL);continue;}custom.put(key,FormSemantics.typed(text,item));}
+        for(Iterator<String> keys=proof.keys();keys.hasNext();){String key=keys.next();input.put(key,proof.get(key));}
+        JSONArray fields=fields();for(int i=0;i<fields.length();i++){JSONObject field=fields.optJSONObject(i);if(field==null)continue;String key=field.optString("name");if(key.equals("request_id"))input.put(key,result().optString("request_id",otpId));if(key.equals("issued_at"))input.put(key,issuedAt);}
+        if(action.startsWith("email.otp.")||action.equals("sms.request")||action.equals("sms.cancel"))input.put("request_id",result().optString("request_id",otpId));
+        if(action.equals("sms.request")||action.equals("sms.cancel"))input.put("issued_at",issuedAt);
+        JSONObject mfa=context().optJSONObject("mfa_pending");String challenge=result().optString("challenge_id",mfa==null?"":mfa.optString("challenge_id"));if(!challenge.isEmpty()&&Arrays.asList("mfa.enroll","mfa.verify","sms.login","sms.register","sms.password.reset").contains(action))input.put("challenge_id",challenge);
+        if(action.equals("consent.approve"))input.put("approve",!"false".equals(values.get("approve")));
+        if(action.contains("register")||action.equals("agreements.accept")){JSONObject brand=context().optJSONObject("branding");input.put("accepted_terms",new JSONArray(accepted));input.put("terms_revision",brand==null?0:brand.optInt("terms_revision"));input.put("agreement_locale","zh-CN");}
+        if(action.equals("agreements.accept"))input.put("position",context().optString("agreement_position","login"));
+        if(action.startsWith("profile."))input.put("directory_version",profile().optInt("directory_version"));
+        if(action.equals("profile.update")||action.contains("register"))input.put("custom_data",custom);
+        if(action.equals("profile.update")){JSONObject builtin=profile().optJSONObject("builtin_profile");if(builtin!=null)for(String key:new String[]{"name","description"}){JSONObject rule=builtin.optJSONObject(key);if(rule!=null&&rule.optBoolean("editable"))input.put(key,values.getOrDefault(key,profile().optString(key)));}}
+        if(action.equals("identity.choose")){JSONObject pending=context().optJSONObject("account_link_pending");if(pending!=null)input.put("choice_id",pending.optString("request_id"));}
+        if(action.equals("browser.start")){input.put("purpose","provider");input.put("provider_id",values.getOrDefault("provider_id",""));}
+        if(action.startsWith("passkey.")&&action.endsWith(".options"))pendingSpecial=action;
+        if(action.equals("browser.start"))pendingSpecial="browser";
+        clearSecrets();auth.submit(action,input);
+    }catch(Exception ignored){auth.nativeAuth.fail("invalid_input","请检查表单输入。");}}
+    boolean secret(String key,String type){return type.equals("password")||Arrays.asList("password","new_password","confirmation","verification_code","code","token","mfa_code").contains(key);}
+    boolean visibleAction(String value){
+        if(Arrays.asList("email.otp.verify","email.otp.cancel").contains(value)&&auth.nativeAuth.pendingEmail==null)return false;
+        if(value.equals("email.otp.verify")&&auth.nativeAuth.emailReceipt==null)return false;
+        if(value.equals("email.otp.request")&&auth.nativeAuth.emailReceipt!=null)return false;
+        if(value.equals("sms.cancel")&&auth.nativeAuth.pendingSMS==null)return false;
+        if(value.equals("sms.request")&&auth.nativeAuth.smsReceipt!=null&&auth.nativeAuth.smsReceipt.optString("status").equals("sent"))return false;
+        if(Arrays.asList("sms.login","sms.register","sms.password.reset").contains(value)){String purpose=auth.nativeAuth.pendingSMS==null?"":auth.nativeAuth.pendingSMS.optString("purpose");return auth.nativeAuth.smsReceipt!=null&&auth.nativeAuth.smsReceipt.optString("status").equals("sent")&&value.equals(purpose.equals("register")?"sms.register":purpose.equals("reset")?"sms.password.reset":"sms.login");}
+        JSONObject link=context().optJSONObject("account_link_pending");if(link!=null&&link.optString("decision").equals("choice"))return false;JSONObject pending=context().optJSONObject("mfa_pending");if(value.equals("password.renew")){JSONObject renewal=context().optJSONObject("password_renewal");return renewal!=null&&renewal.optString("stage").equals("change");}if(value.equals("mfa.enroll"))return pending!=null&&pending.optBoolean("must_enroll")&&!result().has("secret");if(value.equals("mfa.verify"))return pending!=null&&!pending.optBoolean("passkey_required")&&(!pending.optBoolean("must_enroll")||result().has("secret"));return true;}
+    String preferredAction(java.util.List<String> available){if(auth.nativeAuth.emailReceipt!=null&&available.contains("email.otp.verify"))return "email.otp.verify";if(auth.nativeAuth.pendingSMS!=null){String purpose=auth.nativeAuth.pendingSMS.optString("purpose");String candidate=purpose.equals("register")?"sms.register":purpose.equals("reset")?"sms.password.reset":"sms.login";if(available.contains(candidate))return candidate;}for(String value:new String[]{"password.login","email.otp.request","sms.request","passkey.login.options","browser.start","register.email","mfa.enroll","mfa.verify","password.renew","agreements.accept","profile.update","consent.approve","email.request","email.consume"})if(available.contains(value))return value;return available.isEmpty()?"":available.get(0);}
+    String label(String key){return new HashMap<String,String>(){{put("password.login","登录");put("register.email","邮箱注册");put("email.request","发送验证或找回邮件");put("email.consume","验证邮件链接");put("email.otp.request","发送邮箱验证码");put("email.otp.verify","验证邮箱验证码");put("email.otp.cancel","取消原邮件请求");put("sms.request","发送短信");put("sms.cancel","取消原短信请求");put("sms.login","短信登录");put("sms.register","手机号注册");put("sms.password.reset","重置密码");put("password.renew","更新密码");put("profile.update","保存并继续");put("profile.skip","跳过可选资料");put("agreements.accept","同意协议");put("mfa.enroll","设置验证器");put("mfa.verify","完成验证");put("consent.approve","确认授权");put("passkey.login.options","使用Passkey");put("passkey.register.options","创建Passkey");put("browser.start","使用外部身份登录");}}.getOrDefault(key,"继续认证");}
+    String optionLabel(String key){return new HashMap<String,String>(){{put("login","登录已有账号");put("register","注册新账号");put("reset","找回或重置密码");put("verify","验证邮箱");put("totp","验证器验证码");put("recovery","恢复码");}}.getOrDefault(key,key);}
+    String fieldLabel(String key){return new HashMap<String,String>(){{put("identifier","用户名、邮箱或手机号");put("password","密码");put("new_password","新密码");put("confirmation","确认新密码");put("email","邮箱");put("phone","手机号");put("name","姓名");put("username","用户名");put("description","资料说明");put("verification_code","验证码");put("code","验证器验证码或恢复码");put("method","验证方式");put("mfa_code","验证器验证码或恢复码");put("purpose","认证用途");put("token","邮件验证凭据");put("approve","同意应用访问");put("provider_id","身份来源");}}.getOrDefault(key,"资料");}
+    String scopeLabel(String key){return new HashMap<String,String>(){{put("openid","确认你的身份");put("profile","读取基本资料");put("email","读取邮箱");put("phone","读取手机号");put("offline_access","在你离线时维持应用登录");}}.getOrDefault(key,key);}
+    String stepTitle(String key){return new HashMap<String,String>(){{put("login","登录或注册");put("mfa","附加验证");put("password_renewal","更新密码");put("account_link","关联账号");put("agreements","服务协议");put("profile","补全资料");put("consent","授权应用");put("complete","认证完成");put("cancelled","已取消");}}.getOrDefault(key,"继续认证");}
+    void qr(String secret){try{BitMatrix matrix=new MultiFormatWriter().encode("otpauth://totp/AntAuth?secret="+secret+"&issuer=AntAuth",BarcodeFormat.QR_CODE,400,400);Bitmap bitmap=Bitmap.createBitmap(400,400,Bitmap.Config.ARGB_8888);for(int x=0;x<400;x++)for(int y=0;y<400;y++)bitmap.setPixel(x,y,matrix.get(x,y)?0xff000000:0xffffffff);ImageView image=new ImageView(this);image.setImageBitmap(bitmap);image.setContentDescription("验证器二维码");layout.addView(image,new LinearLayout.LayoutParams(400,400));}catch(Exception ignored){}}
+}

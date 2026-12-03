@@ -1,0 +1,1 @@
+{"main":{"identifier":"main","description":"本地认证界面，仅允许安全认证桥。","local":true,"windows":["main"],"permissions":["core:default","antauth:default"]}}

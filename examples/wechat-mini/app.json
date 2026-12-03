@@ -1,0 +1,4 @@
+{
+  "pages": ["pages/login/index", "pages/web/index"],
+  "window": {"navigationBarTitleText": "AntAuth 微信登录"}
+}

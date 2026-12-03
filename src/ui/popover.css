@@ -1,0 +1,48 @@
+/* Existing anchored-popover chrome; its class is retained for worksheet integrations. */
+
+.worksheet-popover {
+  position: fixed;
+  z-index: 45;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 6px 20px #0002;
+  font-size: 12px;
+}
+.worksheet-popover > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.worksheet-popover > header strong {
+  font-weight: 600;
+  font-size: 13px;
+}
+.worksheet-popover .icon-button {
+  height: 24px;
+  width: 24px;
+}
+.worksheet-popover .field {
+  font-size: 12px;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.worksheet-popover input:not([type="checkbox"]),
+.worksheet-popover textarea,
+.worksheet-popover select {
+  font-size: 12px !important;
+  min-width: 0;
+}
+.worksheet-popover .error-box {
+  margin: 8px 12px;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@antauth/tauri",
+  "version": "0.1.0",
+  "description": "TypeScript bridge for AntAuth Tauri 2 authentication plugin",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "license": "MIT",
+  "homepage": "https://auth.qianhome.cn/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shenyubao/antauth-sdks.git",
+    "directory": "sdks/tauri"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name":"@antauth/electron","version":"0.1.0","type":"module",
+  "description":"AntAuth native transaction SDK and secure Electron main-process host",
+  "main":"dist/index.js","types":"dist/index.d.ts",
+  "exports":{".":{"types":"./dist/index.d.ts","import":"./dist/index.js"},"./host":{"types":"./dist/electron-host.d.ts","import":"./dist/electron-host.js"}},
+  "files":["dist","README.md"],"license":"MIT",
+  "homepage":"https://auth.qianhome.cn/docs",
+  "repository":{"type":"git","url":"https://github.com/shenyubao/antauth-sdks.git","directory":"sdks/electron"},
+  "publishConfig":{"access":"public"},
+  "scripts":{"build":"node build.mjs","test":"node --test test/*.test.mjs"},
+  "dependencies":{"oauth4webapi":"3.8.9"},
+  "peerDependencies":{"electron":">=45 <47"},
+  "devDependencies":{"@types/node":"^22.20.5","electron":"45.6.0","esbuild":"^0.25.0","typescript":"^5.9.0"}
+}

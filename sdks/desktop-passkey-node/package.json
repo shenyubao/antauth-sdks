@@ -1,0 +1,38 @@
+{
+  "name": "@antauth/desktop-passkey",
+  "version": "0.1.0",
+  "description": "Native desktop WebAuthn/Passkey Node-API addon for AntAuth Electron applications",
+  "main": "index.cjs",
+  "types": "index.d.ts",
+  "files": [
+    "index.cjs",
+    "index.d.ts",
+    "*.node",
+    "README.md"
+  ],
+  "license": "MIT",
+  "homepage": "https://auth.qianhome.cn/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shenyubao/antauth-sdks.git",
+    "directory": "sdks/desktop-passkey-node"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "napi build --platform --release"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.0.0"
+  },
+  "napi": {
+    "binaryName": "antauth-desktop-passkey",
+    "targets": [
+      "aarch64-apple-darwin",
+      "x86_64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  }
+}

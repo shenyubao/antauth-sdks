@@ -1,0 +1,341 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		39933704A6CC0C95988E62AE /* AntAuthExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A5062FD58578DE26B3591F3 /* AntAuthExampleApp.swift */; };
+		72BDF0C3561B5EF070CF4B57 /* AntAuth in Frameworks */ = {isa = PBXBuildFile; productRef = AA5CC95FD5AA79F9749BCE37 /* AntAuth */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		062A1E445EFE2414F6F999A1 /* AntAuthExample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AntAuthExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8A5062FD58578DE26B3591F3 /* AntAuthExampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntAuthExampleApp.swift; sourceTree = "<group>"; };
+		95361FFABD8E0F5889115453 /* ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ios; path = ../../sdks/ios; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		17B236B3285249F2FE7E2066 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				72BDF0C3561B5EF070CF4B57 /* AntAuth in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0775176BF9A429EEF98E4573 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				95361FFABD8E0F5889115453 /* ios */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		74FFD1BDD646ABEF295BE331 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				062A1E445EFE2414F6F999A1 /* AntAuthExample.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		892638860F8AA115979C09AD = {
+			isa = PBXGroup;
+			children = (
+				A0ED618F00A89D934FB64372 /* AntAuthExample */,
+				0775176BF9A429EEF98E4573 /* Packages */,
+				74FFD1BDD646ABEF295BE331 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A0ED618F00A89D934FB64372 /* AntAuthExample */ = {
+			isa = PBXGroup;
+			children = (
+				8A5062FD58578DE26B3591F3 /* AntAuthExampleApp.swift */,
+			);
+			path = AntAuthExample;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2743235E6D20A37C7517FC37 /* AntAuthExample */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2E3AACAC2CD9D4106F5D8D5D /* Build configuration list for PBXNativeTarget "AntAuthExample" */;
+			buildPhases = (
+				65ADDF6B5E1C6AAD2ACD7191 /* Sources */,
+				17B236B3285249F2FE7E2066 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AntAuthExample;
+			packageProductDependencies = (
+				AA5CC95FD5AA79F9749BCE37 /* AntAuth */,
+			);
+			productName = AntAuthExample;
+			productReference = 062A1E445EFE2414F6F999A1 /* AntAuthExample.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AF00144CC70DE91EAAA8DCD3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 8E984B0D3774631097F3922D /* Build configuration list for PBXProject "AntAuthExample" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 892638860F8AA115979C09AD;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A6E5BB3EB954940883855BC4 /* XCLocalSwiftPackageReference "../../sdks/ios" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 74FFD1BDD646ABEF295BE331 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2743235E6D20A37C7517FC37 /* AntAuthExample */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		65ADDF6B5E1C6AAD2ACD7191 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				39933704A6CC0C95988E62AE /* AntAuthExampleApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		30740D67CD7589185A204FAC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				AUTH_APPLE_SOURCE_ID = "";
+				AUTH_CLIENT_ID = UNCONFIGURED;
+				AUTH_ISSUER = "https://example.invalid/oidc/UNCONFIGURED";
+				AUTH_NATIVE_CLIENT_ID = "";
+				AUTH_PUBLIC_ORIGIN = "";
+				AUTH_REDIRECT_HOST = example.invalid;
+				AUTH_WEBAUTHN_HOST = example.invalid;
+				AUTH_WECHAT_APP_ID = "";
+				AUTH_WECHAT_UNIVERSAL_LINK = "";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		35206BF8475A63DFF7288D0E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = AntAuthExample/AntAuthExample.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = AntAuthExample/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.qianhome.antauth.example;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		502F55C2460496391A58DC0D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				AUTH_APPLE_SOURCE_ID = "";
+				AUTH_CLIENT_ID = UNCONFIGURED;
+				AUTH_ISSUER = "https://example.invalid/oidc/UNCONFIGURED";
+				AUTH_NATIVE_CLIENT_ID = "";
+				AUTH_PUBLIC_ORIGIN = "";
+				AUTH_REDIRECT_HOST = example.invalid;
+				AUTH_WEBAUTHN_HOST = example.invalid;
+				AUTH_WECHAT_APP_ID = "";
+				AUTH_WECHAT_UNIVERSAL_LINK = "";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		6D37506068EE107B69F15C5D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = AntAuthExample/AntAuthExample.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = AntAuthExample/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.qianhome.antauth.example;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2E3AACAC2CD9D4106F5D8D5D /* Build configuration list for PBXNativeTarget "AntAuthExample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6D37506068EE107B69F15C5D /* Debug */,
+				35206BF8475A63DFF7288D0E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8E984B0D3774631097F3922D /* Build configuration list for PBXProject "AntAuthExample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				30740D67CD7589185A204FAC /* Debug */,
+				502F55C2460496391A58DC0D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A6E5BB3EB954940883855BC4 /* XCLocalSwiftPackageReference "../../sdks/ios" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../sdks/ios;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA5CC95FD5AA79F9749BCE37 /* AntAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AntAuth;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AF00144CC70DE91EAAA8DCD3 /* Project object */;
+}

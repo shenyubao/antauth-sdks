@@ -1,0 +1,49 @@
+{
+  "name": "@antauth/react-native",
+  "version": "0.1.0",
+  "description": "AntAuth native transaction SDK and authentication UI",
+  "main": "src/index.tsx",
+  "types": "src/index.tsx",
+  "react-native": "src/index.tsx",
+  "files": [
+    "src",
+    "android",
+    "ios",
+    "*.podspec",
+    "react-native.config.js",
+    "README.md",
+    "native",
+    "prepare-package.mjs",
+    "install-native.mjs"
+  ],
+  "peerDependencies": {
+    "react": ">=19",
+    "react-native": ">=0.88.0 <0.89.0"
+  },
+  "codegenConfig": {
+    "name": "AntAuthSpec",
+    "type": "modules",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "cn.qianhome.antauth.reactnative"
+    },
+    "ios": {
+      "modulesProvider": {
+        "NativeAntAuth": "AntAuthModule"
+      }
+    }
+  },
+  "scripts": {
+    "prepack": "node prepare-package.mjs"
+  },
+  "license": "MIT",
+  "homepage": "https://auth.qianhome.cn/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shenyubao/antauth-sdks.git",
+    "directory": "sdks/react-native"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

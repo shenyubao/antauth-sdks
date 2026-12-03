@@ -1,0 +1,6 @@
+jdk:
+  - openjdk21
+before_install:
+  - yes | sdkmanager --licenses >/dev/null 2>&1 || true
+install:
+  - cd sdks/android && ./gradlew :appauth:publishToMavenLocal :antauth:publishToMavenLocal -Pgroup=$GROUP -Pversion=$VERSION

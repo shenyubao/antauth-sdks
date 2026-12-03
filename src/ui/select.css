@@ -1,0 +1,150 @@
+/* Keep real selects for keyboard navigation, labels and native form validation. */
+:root {
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23777777' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html.dark {
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23aaaaaa' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+select:not([multiple]) {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline-end: 32px;
+  background-image: var(--select-arrow);
+  background-position: right 9px center;
+  background-size: 16px;
+  background-repeat: no-repeat;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+}
+select:not(:disabled):hover {
+  border-color: var(--muted);
+}
+select:not(:disabled):is(:focus-visible, :open) {
+  border-color: var(--blue);
+}
+select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+select option {
+  color: var(--text);
+  background: var(--panel);
+}
+select option:disabled {
+  color: var(--faint);
+}
+
+/* Progressive enhancement: older browsers retain their native option picker. */
+@supports (appearance: base-select) {
+  select:not([multiple]),
+  select:not([multiple])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple]) {
+    display: inline-flex;
+    align-items: center;
+  }
+  select::picker-icon {
+    display: none;
+  }
+  select:not([multiple])::picker(select) {
+    position-try-order: normal;
+    min-inline-size: max(anchor-size(width), 160px);
+    max-inline-size: min(480px, calc(100vw - 24px));
+    max-block-size: min(320px, 50dvh);
+    margin-block: 5px;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    font:
+      12px / 1.5 system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    text-align: start;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-block-size: 32px;
+    padding: 7px 10px;
+    border-radius: 5px;
+    background: transparent;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  select option::checkmark {
+    color: var(--blue-text);
+    font-size: 12px;
+  }
+  select option:checked {
+    background: var(--blue-soft);
+    color: var(--blue-text);
+    font-weight: 500;
+  }
+  select option:not(:disabled):hover,
+  select option:focus-visible {
+    background: var(--hover);
+    outline: none;
+  }
+  select option:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Compact controls still reserve room for their arrow. */
+.group-control select {
+  padding-inline-end: 20px;
+  background-position: right center;
+}
+.workspace-switcher select {
+  color: transparent;
+  background-image: none;
+}
+.workspace-switcher:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+.workspace-switcher select:focus-visible {
+  outline: none;
+}
+.wf-sample select {
+  padding-inline-end: 24px;
+  background-position: right 5px center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  select:not([multiple]) {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  select:not([multiple]) {
+    appearance: auto;
+    background-image: none;
+  }
+  select:not([multiple])::picker(select) {
+    appearance: auto;
+  }
+}
